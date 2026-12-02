@@ -217,7 +217,7 @@
   // Bildschirm-Verwaltung
   // =====================================================================
   const PAGES = ['scrStart', 'scrMap', 'scrShop', 'scrMissions', 'scrStats', 'scrWords', 'scrCustom', 'scrSettings', 'scrHelp'];
-  const MODALS = ['scrLevel', 'scrPause', 'scrDone', 'scrFail', 'scrMiniDone', 'scrDaily', 'confirmBox'];
+  const MODALS = ['scrLevel', 'scrPause', 'scrDone', 'scrFail', 'scrMiniDone', 'scrDaily', 'scrInstall', 'confirmBox'];
   const BACK = { scrMap: 'scrStart', scrShop: 'scrStart', scrMissions: 'scrStart', scrStats: 'scrStart', scrWords: 'scrStart', scrCustom: 'scrStart', scrSettings: 'scrStart', scrHelp: 'scrSettings' };
   let page = null;       // aktuelle Seite (null = Lauf/Mini-Spiel)
   let mode = 'menu';     // menu | run | mini
@@ -262,7 +262,7 @@
     if (isOpen('scrDone')) { $('btnDoneMap').click(); return; }
     if (isOpen('scrFail')) { $('btnFailMap').click(); return; }
     if (mode === 'run') { if (isOpen('scrPause')) resumeRun(); else pauseRun(); return; }
-    for (const m of ['scrLevel', 'scrDaily']) if (isOpen(m)) { closeModal(m); return; }
+    for (const m of ['scrLevel', 'scrDaily', 'scrInstall']) if (isOpen(m)) { closeModal(m); return; }
     if (page && BACK[page]) showPage(BACK[page]);
   }
   // Ist gerade irgendein Fenster offen? (dann schließt die Zurück-Taste das Fenster statt die App zu verkleinern)
@@ -1706,6 +1706,50 @@
     for (const k in stats) delete stats[k];
     saveStats(); gToast('Lernstand zurückgesetzt.', 'info');
   });
+
+  // =====================================================================
+  // Zum Home-Bildschirm – nur in der Browser-Version (nicht Android-App, nicht Chrome-Erweiterung, nicht schon installiert)
+  // =====================================================================
+  const isNativeApp = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+  const isStandalone = () => (window.matchMedia && (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches))
+    || window.navigator.standalone === true;
+  const canInstall = !isNativeApp && /^https?:$/.test(location.protocol) && !isStandalone();
+  let installPrompt = null;   // Android/PC-Chrome: echter Installieren-Dialog
+  if (canInstall) $('btnInstall').classList.remove('hidden');
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; if (canInstall) $('btnInstall').classList.remove('hidden'); });
+  window.addEventListener('appinstalled', () => { $('btnInstall').classList.add('hidden'); installPrompt = null; gToast('✅ Installiert! Du findest den Vokabel-Runner jetzt auf deinem Home-Bildschirm.', 'good', 4000); });
+  function installSteps() {
+    const ua = navigator.userAgent;
+    const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    if (ios) {
+      const safari = !/CriOS|FxiOS|EdgiOS/.test(ua);
+      return [
+        safari ? 'Tippe unten in Safari auf <b>Teilen</b> (Viereck mit Pfeil ⬆️).' : 'Tippe oben auf <b>Teilen</b> (Viereck mit Pfeil ⬆️). Klappt das nicht: Seite in <b>Safari</b> öffnen.',
+        'Scrolle etwas nach unten und wähle <b>„Zum Home-Bildschirm“</b>.',
+        'Tippe oben rechts auf <b>„Hinzufügen“</b>.',
+      ];
+    }
+    if (/Android/.test(ua)) return [
+      'Tippe oben rechts auf das <b>Menü ⋮</b>.',
+      'Wähle <b>„Zum Startbildschirm hinzufügen“</b> oder <b>„App installieren“</b>.',
+      'Bestätige mit <b>„Installieren“</b> bzw. <b>„Hinzufügen“</b>.',
+    ];
+    return [
+      'Klicke rechts in der Adressleiste auf das <b>Installieren-Symbol</b> (Bildschirm mit Pfeil).',
+      'Oder: <b>Menü ⋮ → „Streamen, speichern und teilen“ → „Seite als App installieren“</b>.',
+      'Danach startet das Spiel in einem eigenen Fenster.',
+    ];
+  }
+  $('btnInstall').onclick = async () => {
+    AU.sfx('click');
+    if (installPrompt) {
+      const p = installPrompt; installPrompt = null;
+      try { await p.prompt(); const r = await p.userChoice; if (r && r.outcome === 'accepted') return; } catch (e) { /* Fallback: Anleitung */ }
+    }
+    $('installSteps').innerHTML = installSteps().map(s => '<li>' + s + '</li>').join('');
+    openModal('scrInstall');
+  };
+  $('btnInstallOk').onclick = () => { AU.sfx('click'); closeModal('scrInstall'); };
 
   // =====================================================================
   // System: Hintergrund, Zurück-Taste

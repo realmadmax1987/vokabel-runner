@@ -520,3 +520,9 @@ body:has(#scrStart:not(.hidden)):not(:has(.screen.modal:not(.hidden), #mini:not(
 .si-st .coin-ico::after { display: none; }
 .buy-sm .coin-ico, .big-btn .coin-val .coin-ico { width: 20px; height: 20px; }
 .big-btn .coin-val { gap: 6px; }
+
+/* Zum Home-Bildschirm (Browser-Version) */
+.install-btn { margin-top: 12px; }
+.install-steps { text-align: left; margin: 6px 4px 12px; padding-left: 26px; font-size: 16px; line-height: 1.45; }
+.install-steps li { margin: 8px 0; }
+.install-steps b { color: #ffe27a; }

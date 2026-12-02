@@ -78,6 +78,19 @@
       <button class="tile" id="btnWords"><i>📖</i><span>Wörter</span></button>
       <button class="tile" id="btnCustom"><i>✏️</i><span>Eigene Liste</span></button>
     </div>
+    <button class="mid-btn wide install-btn hidden" id="btnInstall">📲 Zum Home-Bildschirm hinzufügen</button>
+  </div>
+</section>
+
+<!-- ================= Zum Home-Bildschirm (nur Browser-Version) ================= -->
+<section id="scrInstall" class="screen modal hidden">
+  <div class="sheet center">
+    <button class="close-x" data-close aria-label="Schließen">✕</button>
+    <div class="ribbon gold">Als App aufs Handy</div>
+    <p class="muted" id="installIntro">So bekommst du den Vokabel-Runner als Symbol auf den Home-Bildschirm:</p>
+    <ol class="install-steps" id="installSteps"></ol>
+    <p class="muted small">Danach startet das Spiel im Vollbild – auch ohne Internet.</p>
+    <button class="big-btn go" id="btnInstallOk">Alles klar!</button>
   </div>
 </section>
 
